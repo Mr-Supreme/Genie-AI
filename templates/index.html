@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="brand">
+                <div class="logo"> <i class="fas fa-robot"></i> </div>
+                <div class="title-block">
+                    <h1>Genie</h1>
+                    <p class="tag">A humble helper of the wise</p>
+                </div>
+            </div>
+            <div class="controls">
+                <div id="aiStatus" class="ai-status">
+                    <span id="aiIndicator" class="ai-indicator">🤖 AI Mode: Checking...</span>
+                </div>
+                <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="chat-area">
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <h3>Quick Tips</h3>
+                    <ul>
+                        <li>Ask: "What time is it?"</li>
+                        <li>Try: "Play [song name]"</li>
+                        <li>Say: "Open YouTube"</li>
+                    </ul>
+                </div>
+                <div class="sidebar-card small">
+                    <h4>Status</h4>
+                    <p id="statusShort">Initializing...</p>
+                </div>
+            </aside>
+
+            <section class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        <div class="message-content">
+                            <i class="fas fa-robot"></i>
+                            <span>Greetings Human! What dost thou require?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-container">
+                    <form id="chatForm" class="chat-form">
+                        <div class="input-group">
+                            <input type="text" id="userInput" placeholder="Type your command..." autocomplete="off">
+                            <button type="submit" class="send-btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="voice-controls">
+                        <button id="voiceBtn" class="voice-btn">
+                            <i class="fas fa-microphone"></i>
+                            <span>Voice</span>
+                        </button>
+                        <button id="clearBtn" class="clear-btn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="features">
+            <h3>What I can do:</h3>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Tell Time</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-search"></i>
+                    <span>Search Google</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-wikipedia-w"></i>
+                    <span>Wikipedia Lookup</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-play"></i>
+                    <span>Play YouTube</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-desktop"></i>
+                    <span>Open Apps</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-microphone"></i>
+                    <span>Voice Commands</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat & Talk</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-smile"></i>
+                    <span>Tell Jokes</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Answer Questions</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

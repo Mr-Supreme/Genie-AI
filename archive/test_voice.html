@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+        .status { margin: 10px 0; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Voice Recognition Test</h1>
+    
+    <div class="status" id="status">Checking browser capabilities...</div>
+    
+    <button id="testBtn" onclick="testVoice()">Test Voice Recognition</button>
+    <button id="startBtn" onclick="startListening()" disabled>Start Listening</button>
+    <button id="stopBtn" onclick="stopListening()" disabled>Stop Listening</button>
+    
+    <div id="output"></div>
+
+    <script>
+        let recognition;
+        let isListening = false;
+        
+        function updateStatus(message) {
+            document.getElementById('status').innerHTML = message;
+            console.log(message);
+        }
+        
+        function addOutput(message) {
+            const output = document.getElementById('output');
+            output.innerHTML += '<div>' + new Date().toLocaleTimeString() + ': ' + message + '</div>';
+        }
+        
+        function initVoice() {
+            updateStatus('Initializing voice recognition...');
+            
+            // Check browser support
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                updateStatus('Using webkitSpeechRecognition');
+            } else if ('SpeechRecognition' in window) {
+                recognition = new SpeechRecognition();
+                updateStatus('Using SpeechRecognition');
+            } else {
+                updateStatus('❌ Speech recognition not supported in this browser');
+                return false;
+            }
+            
+            // Configure recognition
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = function() {
+                updateStatus('🎤 Listening... Speak now!');
+                addOutput('Voice recognition started');
+                isListening = true;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+            };
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                updateStatus('✅ Heard: ' + transcript);
+                addOutput('Result: ' + transcript);
+            };
+            
+            recognition.onend = function() {
+                updateStatus('Voice recognition ended');
+                addOutput('Voice recognition ended');
+                isListening = false;
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+            };
+            
+            recognition.onerror = function(event) {
+                updateStatus('❌ Error: ' + event.error);
+                addOutput('Error: ' + event.error);
+                isListening = false;
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+            };
+            
+            updateStatus('✅ Voice recognition initialized successfully');
+            document.getElementById('startBtn').disabled = false;
+            return true;
+        }
+        
+        function testVoice() {
+            addOutput('Testing voice recognition...');
+            if (initVoice()) {
+                addOutput('Voice recognition is working!');
+            } else {
+                addOutput('Voice recognition failed to initialize');
+            }
+        }
+        
+        function startListening() {
+            if (recognition && !isListening) {
+                try {
+                    recognition.start();
+                    addOutput('Starting voice recognition...');
+                } catch (error) {
+                    addOutput('Error starting: ' + error.message);
+                }
+            }
+        }
+        
+        function stopListening() {
+            if (recognition && isListening) {
+                recognition.stop();
+                addOutput('Stopping voice recognition...');
+            }
+        }
+        
+        // Initialize on page load
+        window.onload = function() {
+            updateStatus('Page loaded. Click "Test Voice Recognition" to begin.');
+            addOutput('Page loaded');
+        };
+    </script>
+</body>
+</html>

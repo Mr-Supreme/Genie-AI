@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mobile Test - Genie</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .status {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .success { background: rgba(76,175,80,0.3); }
+        .error { background: rgba(244,67,54,0.3); }
+        .info { background: rgba(33,150,243,0.3); }
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            width: 100%;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .test-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Genie Mobile Test</h1>
+        <p>Testing mobile connectivity and features...</p>
+        
+        <div class="test-item">
+            <h3>📱 Device Information</h3>
+            <div id="deviceInfo"></div>
+        </div>
+        
+        <div class="test-item">
+            <h3>🌐 Network Test</h3>
+            <div id="networkStatus" class="status info">Testing connection...</div>
+            <button onclick="testConnection()">Test Connection</button>
+        </div>
+        
+        <div class="test-item">
+            <h3>🎤 Voice Test</h3>
+            <div id="voiceStatus" class="status info">Voice recognition not tested</div>
+            <button onclick="testVoice()">Test Voice</button>
+        </div>
+        
+        <div class="test-item">
+            <h3>📱 Touch Test</h3>
+            <div id="touchStatus" class="status info">Touch not detected</div>
+            <button onclick="testTouch()">Test Touch</button>
+        </div>
+        
+        <div class="test-item">
+            <h3>🚀 Go to Genie</h3>
+            <button onclick="goToGenie()">Open Genie AI Assistant</button>
+        </div>
+    </div>
+
+    <script>
+        // Device information
+        function showDeviceInfo() {
+            const info = document.getElementById('deviceInfo');
+            info.innerHTML = `
+                <p><strong>User Agent:</strong> ${navigator.userAgent}</p>
+                <p><strong>Platform:</strong> ${navigator.platform}</p>
+                <p><strong>Screen:</strong> ${screen.width}x${screen.height}</p>
+                <p><strong>Viewport:</strong> ${window.innerWidth}x${window.innerHeight}</p>
+                <p><strong>Touch Support:</strong> ${('ontouchstart' in window) ? 'Yes' : 'No'}</p>
+                <p><strong>Voice Support:</strong> ${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? 'Yes' : 'No'}</p>
+            `;
+        }
+        
+        // Test network connection
+        function testConnection() {
+            const status = document.getElementById('networkStatus');
+            status.innerHTML = 'Testing connection...';
+            status.className = 'status info';
+            
+            fetch('/')
+                .then(response => {
+                    if (response.ok) {
+                        status.innerHTML = '✅ Connection successful!';
+                        status.className = 'status success';
+                    } else {
+                        status.innerHTML = '❌ Connection failed!';
+                        status.className = 'status error';
+                    }
+                })
+                .catch(error => {
+                    status.innerHTML = `❌ Connection error: ${error.message}`;
+                    status.className = 'status error';
+                });
+        }
+        
+        // Test voice recognition
+        function testVoice() {
+            const status = document.getElementById('voiceStatus');
+            
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                recognition.onstart = function() {
+                    status.innerHTML = '🎤 Listening... Speak now!';
+                    status.className = 'status info';
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    status.innerHTML = `✅ Voice working! Heard: "${transcript}"`;
+                    status.className = 'status success';
+                };
+                
+                recognition.onerror = function(event) {
+                    status.innerHTML = `❌ Voice error: ${event.error}`;
+                    status.className = 'status error';
+                };
+                
+                recognition.onend = function() {
+                    if (status.innerHTML.includes('Listening')) {
+                        status.innerHTML = '⚠️ No speech detected';
+                        status.className = 'status error';
+                    }
+                };
+                
+                try {
+                    recognition.start();
+                } catch (error) {
+                    status.innerHTML = `❌ Voice error: ${error.message}`;
+                    status.className = 'status error';
+                }
+            } else {
+                status.innerHTML = '❌ Voice recognition not supported';
+                status.className = 'status error';
+            }
+        }
+        
+        // Test touch
+        function testTouch() {
+            const status = document.getElementById('touchStatus');
+            status.innerHTML = '👆 Touch the screen to test...';
+            status.className = 'status info';
+            
+            let touchCount = 0;
+            const touchHandler = function(e) {
+                touchCount++;
+                status.innerHTML = `✅ Touch working! (${touchCount} touches detected)`;
+                status.className = 'status success';
+            };
+            
+            document.addEventListener('touchstart', touchHandler, { once: true });
+            
+            setTimeout(() => {
+                if (status.innerHTML.includes('Touch the screen')) {
+                    status.innerHTML = '⚠️ No touch detected';
+                    status.className = 'status error';
+                }
+            }, 3000);
+        }
+        
+        // Go to main Genie app
+        function goToGenie() {
+            window.location.href = '/';
+        }
+        
+        // Initialize on page load
+        window.onload = function() {
+            showDeviceInfo();
+            testConnection();
+        };
+    </script>
+</body>
+</html>
+
